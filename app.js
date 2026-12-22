@@ -1,6 +1,6 @@
 /* RDO · Análise — app de diário de obra (PWA, offline, multi-obra) */
 'use strict';
-const APP_VER = '1.1.0';
+const APP_VER = '1.2.0';
 const TEMPO = ['Claro', 'Ensolarado', 'Parcialmente nublado', 'Nublado', 'Garoa', 'Chuvoso', 'Tempestade'];
 const COND = ['Praticável', 'Parcialmente praticável', 'Impraticável'];
 const AST = ['Iniciada', 'Em andamento', 'Concluída', 'Paralisada'];
@@ -154,7 +154,7 @@ function home() {
   <div class="card"><h2>RDO de hoje</h2><div class="hero"><div style="flex:1;min-width:200px"><div class="big">${fdl(hoje)}</div><div class="mut">${dow(hoje)}</div></div>
    ${dHoje ? `<button class="btn pri" data-open="${dHoje.id}">${dHoje.status === 'enviado' ? 'Ver RDO enviado' : 'Continuar RDO nº ' + esc(dHoje.n)}</button>` : hHoje ? `<span class="tag ok">RDO nº ${esc(hHoje.n)} já está no painel</span><button class="btn" data-open="h:${hHoje.id}">Ver</button>` : `<button class="btn pri" id="bHoje">Começar RDO de hoje</button>`}</div></div>
   <div class="card"><div class="bar" style="margin-bottom:10px"><h2 style="margin:0">Meus RDOs</h2><span class="sp"></span><button class="btn sm" id="bNovo">+ RDO de outra data</button></div>
-   <div class="lst">${meus.map(r => item(r, r.status === 'enviado' ? `<span class="tag ok">Enviado ${r.enviadoEm ? fdl(r.enviadoEm.slice(0, 10)).slice(0, 5) : ''}</span>` : '<span class="tag red">Rascunho</span>', r.id)).join('') || '<p class="mut" style="margin:0">Nenhum RDO em preenchimento neste aparelho.</p>'}</div></div>
+   <div class="lst">${meus.map(r => item(r, r.status === 'enviado' ? `<span class="tag ok">Enviado ${r.enviadoEm ? fdl(r.enviadoEm.slice(0, 10)).slice(0, 5) : ''}</span>` : (r.correcao ? '<span class="tag red">Correção</span>' : '<span class="tag red">Rascunho</span>'), r.id)).join('') || '<p class="mut" style="margin:0">Nenhum RDO em preenchimento neste aparelho.</p>'}</div></div>
   <div class="card"><h2>Histórico da obra <span class="mut" style="font-weight:400;font-size:13px">(${H.length} RDOs no painel)</span></h2>
    <div class="lst">${HL.map(r => item(r, `<span class="tag">${esc(r.status || '')}</span>`, 'h:' + r.id)).join('') || '<p class="mut" style="margin:0">Sem histórico.</p>'}</div>
    ${H.length > 10 ? `<div class="bar" style="margin-top:10px"><button class="btn sm" id="bAll">${A.showAll ? 'Mostrar menos' : 'Mostrar todos (' + H.length + ')'}</button></div>` : ''}
@@ -170,9 +170,9 @@ function editor() {
   const step = (k, q) => `<div class="step"><button data-step="${k}" data-d="-1" aria-label="Menos">−</button><input data-k="${k}" type="number" inputmode="numeric" min="0" step="1" value="${+q || 0}"${dis}><button data-step="${k}" data-d="1" aria-label="Mais">+</button></div>`;
   const moG = (g, tit) => `<h3 style="margin:12px 0 4px">${tit} <span class="mut" id="T${g}">(${g === 'p' ? t.p : t.t})</span></h3>${(r.mo || []).map((x, i) => x.g !== g ? '' : `<div class="qrow"><input class="nm" data-k="mo.${i}.f" value="${esc(x.f)}" aria-label="Função"${dis}>${step('mo.' + i + '.q', x.q)}${H ? '<span></span>' : `<button class="x" data-del="mo.${i}" aria-label="Remover">×</button>`}</div>`).join('')}${H ? '' : `<button class="btn sm" data-add="mo.${g}" style="margin-top:6px">+ função</button>`}`;
   const fotos = H ? (r.fotos || []).map(p => `<figure><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'/%3E" data-pk="${esc(r.id)}" data-fn="${esc(p.f)}" data-cap="${esc(p.leg || '')}" alt=""><figcaption>${esc(p.leg || '')}</figcaption></figure>`).join('')
-    : (r.fotos || []).map((p, i) => `<figure><img src="${p.img}" data-full="${p.img}" data-cap="${esc(p.leg || '')}" alt=""><button class="x" data-del="fotos.${i}" aria-label="Remover foto">×</button><textarea data-k="fotos.${i}.leg" rows="2" class="${p.leg ? '' : 'miss'}" placeholder="Legenda: local – serviço executado">${esc(p.leg || '')}</textarea></figure>`).join('');
+    : (r.fotos || []).map((p, i) => `<figure>${p.img ? `<img src="${p.img}" data-full="${p.img}"` : `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'/%3E" data-pk="${esc(r.correcao ? r.correcao.id : '')}" data-fn="${esc(p.f || '')}"`} data-cap="${esc(p.leg || '')}" alt=""><button class="x" data-del="fotos.${i}" aria-label="Remover foto">×</button><textarea data-k="fotos.${i}.leg" rows="2" class="${p.leg ? '' : 'miss'}" placeholder="Legenda: local – serviço executado">${esc(p.leg || '')}</textarea></figure>`).join('');
   E.innerHTML = `<div class="${H ? 'ro' : ''}">
-  <div class="card"><div class="bar"><button class="btn sm" id="bBack">‹ Voltar</button><span class="sp"></span>${H ? '<span class="tag">Histórico · somente leitura</span>' : r.status === 'enviado' ? `<span class="tag ok">Enviado ${r.enviadoEm ? fdl(r.enviadoEm.slice(0, 10)) + ' ' + r.enviadoEm.slice(11, 16) : ''}</span>` : '<span class="tag red">Rascunho · salvo neste aparelho</span>'}</div>
+  <div class="card"><div class="bar"><button class="btn sm" id="bBack">‹ Voltar</button><span class="sp"></span>${H ? `<button class="btn sm" id="bFrom">Novo RDO a partir deste</button>` : ''}${H ? '<span class="tag">Histórico · somente leitura</span>' : r.correcao && r.status !== 'enviado' ? `<span class="tag red">Correção do RDO nº ${esc(r.correcao.n)} · rascunho</span>` : r.status === 'enviado' ? `<span class="tag ok">Enviado ${r.enviadoEm ? fdl(r.enviadoEm.slice(0, 10)) + ' ' + r.enviadoEm.slice(11, 16) : ''}</span>` : '<span class="tag red">Rascunho · salvo neste aparelho</span>'}</div>
    <div class="big" style="font-size:19px;font-weight:700;margin-top:10px">RDO nº ${esc(r.n)} · ${fdl(r.data)}</div><div class="mut">${dow(r.data)} · ${esc(A.cfg.obra.nome)}</div></div>
   <details class="sec" open><summary>Dados do relatório</summary><div class="in"><div class="g g4">
    <label class="f">Nº do relatório${inp('n', r.n, 'number', ' inputmode="numeric" min="1"')}</label>
@@ -198,9 +198,9 @@ function editor() {
    ${H ? '' : '<div class="bar" style="margin-bottom:10px"><button class="btn" id="bCam">📷 Tirar foto</button><button class="btn" id="bGal">🖼 Galeria</button></div>'}
    <div class="ph">${fotos || '<p class="mut" style="margin:0">Sem fotos.</p>'}</div></div></details>
   </div>`;
-  E.querySelectorAll('textarea').forEach(grow); if (H) loadImgs();
+  E.querySelectorAll('textarea').forEach(grow); loadImgs();
   const F = $('#foot'); F.classList.remove('hide');
-  F.innerHTML = H ? `<button class="btn pri" id="bFrom">Novo RDO a partir deste</button>` : `<button class="btn" id="bDel">Excluir</button><button class="btn wa" id="bSend">Enviar ao planejamento</button>`;
+  F.innerHTML = H ? `<button class="btn" id="bPedExc">Excluir</button><button class="btn pri" id="bCorr">Editar</button>` : `<button class="btn" id="bDel">${r.correcao ? 'Descartar' : 'Excluir'}</button><button class="btn wa" id="bSend">Enviar ao planejamento</button>`;
   $('#tSub').textContent = `RDO nº ${r.n} · ${fdl(r.data)}`;
 }
 function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px' }
@@ -219,6 +219,33 @@ function crono() { const r = A.mem[A.sel]; if (!r || !r.data) return; const D = 
 
 /* ---------- envio ---------- */
 function ask(html, ok, cancel = 'Voltar') { return new Promise(res => { $('#dlgIn').innerHTML = html + `<div class="bar" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-a="0">${cancel}</button><button class="btn pri" data-a="1">${ok}</button></div>`; const d = $('#dlg'); const h = e => { const b = e.target.closest('[data-a]'); if (!b) return; d.removeEventListener('click', h); d.close(); res(b.dataset.a === '1') }; d.addEventListener('click', h); d.onclose = () => res(false); d.showModal() }) }
+async function compartilhar(body, nm, txt) {
+  const file = new File([JSON.stringify(body)], nm, { type: 'text/plain' });
+    let ok = false;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: nm, text: txt }); ok = true } catch (e) { if (e && e.name === 'AbortError') { toast('Envio cancelado'); return false } }
+  }
+  if (!ok) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    const go = await ask(`<h3>Arquivo salvo: ${esc(nm)}</h3><p class="mut" style="margin:8px 0 0">Este aparelho não abre o WhatsApp com o arquivo direto. Abra a conversa do planejamento no WhatsApp e <b>anexe o arquivo</b> que foi salvo em Downloads.</p>`, 'Abrir WhatsApp', 'Fechar');
+    if (go) window.open('https://wa.me/?text=' + encodeURIComponent(txt + '\n(arquivo do RDO em anexo)'), '_blank');
+    ok = true;
+  }
+  return true;
+}
+function corrigir() { const h = cur(); if (!h) return;
+  const ex = Object.entries(A.mem).find(([id, r]) => r.correcao && r.correcao.id === h.id && r.status !== 'enviado');
+  history.replaceState(null, '', location.pathname); A.view = 'home';
+  if (ex) { A.sel = ex[0]; return openEd() }
+  const r = clone(h); delete r.id; delete r.nf; delete r.legs; r.status = 'rascunho'; r.correcao = { id: h.id, n: h.n, data: h.data, statusOriginal: h.status || '' };
+  r.fotos = (h.fotos || []).map((p, k) => ({ f: p.f, orig: k, leg: p.leg || '' }));
+  const id = 'c' + Date.now().toString(36); A.mem[id] = r; A.sel = id; save(true); openEd(); toast(`Editando o RDO nº ${h.n}. Ao terminar, toque em Enviar ao planejamento: a correção substitui o RDO no painel.`, 6000) }
+async function pedirExclusao() { const h = cur(); if (!h) return;
+  if (!await ask(`<h3>Pedir a exclusão do RDO nº ${esc(h.n)} de ${fdl(h.data)}?</h3><p class="mut" style="margin:6px 0 8px">O pedido vai pelo WhatsApp e o planejamento confirma a exclusão no painel.</p><label class="f">Motivo<textarea id="exMot" rows="2" placeholder="Ex.: lançado em duplicidade"></textarea></label>`, 'Enviar pedido')) return;
+  const mot = (document.getElementById('exMot') || {}).value || '';
+  const sig = A.cfg.obra.sigla || A.obraId.toUpperCase(), exp = new Date().toISOString().slice(0, 16);
+  const body = { tipo: 'rdo-app', v: 1, acao: 'excluir', obraId: A.obraId, obra: A.cfg.obra.nome, app: APP_VER, exportadoEm: exp, enviadoPor: A.sess ? { login: A.sess.login, nome: A.sess.nome } : null, alvo: { id: h.id, n: h.n, data: h.data }, motivo: mot, rdo: { n: h.n, data: h.data } };
+  if (await compartilhar(body, `${sig}_RDO_n${h.n}_${fdp(h.data)}_EXCLUIR.rdo.txt`, `Pedido de EXCLUSÃO do RDO nº ${h.n} · ${fdl(h.data)} · ${A.cfg.obra.nome}${mot ? '\nMotivo: ' + mot : ''}${A.sess ? '\nEnviado por: ' + A.sess.nome : ''}`)) toast('Pedido de exclusão enviado ao planejamento', 4000) }
 async function enviar() {
   const r = A.mem[A.sel]; if (!r) return; clearTimeout(svT); save(true);
   const w = [], t = tot(r), c = r.clima || {};
@@ -235,18 +262,9 @@ async function enviar() {
   const exp = new Date().toISOString().slice(0, 16);
   const body = { tipo: 'rdo-app', v: 1, obraId: A.obraId, obra: A.cfg.obra.nome, app: APP_VER, exportadoEm: exp, enviadoPor: A.sess ? { login: A.sess.login, nome: A.sess.nome } : null, rdo: clone(r) };
   delete body.rdo.status; delete body.rdo.enviadoEm; delete body.rdo.alteradoAposEnvio;
-  const file = new File([JSON.stringify(body)], nm, { type: 'text/plain' });
   const txt = `RDO nº ${r.n} · ${fdl(r.data)} · ${A.cfg.obra.nome}\n${t.mo} pessoas · ${(r.at || []).length} atividades · ${(r.fotos || []).length} fotos\nResponsável: ${r.resp || '—'}${A.sess ? '\nEnviado por: ' + A.sess.nome : ''}`;
-  let ok = false;
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: nm, text: txt }); ok = true } catch (e) { if (e && e.name === 'AbortError') return toast('Envio cancelado') }
-  }
-  if (!ok) {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    const go = await ask(`<h3>Arquivo salvo: ${esc(nm)}</h3><p class="mut" style="margin:8px 0 0">Este aparelho não abre o WhatsApp com o arquivo direto. Abra a conversa do planejamento no WhatsApp e <b>anexe o arquivo</b> que foi salvo em Downloads.</p>`, 'Abrir WhatsApp', 'Fechar');
-    if (go) window.open('https://wa.me/?text=' + encodeURIComponent(txt + '\n(arquivo do RDO em anexo)'), '_blank');
-    ok = true;
-  }
+  if (r.correcao) { body.correcao = r.correcao; body.rdo.fotos = (r.fotos || []).map(p => p.img ? { img: p.img, leg: p.leg || '', nome: p.nome } : { orig: p.orig, leg: p.leg || '' }); delete body.rdo.correcao }
+  if (!await compartilhar(body, nm, txt)) return;
   r.status = 'enviado'; r.enviadoEm = exp; r.exportadoEm = exp; delete r.alteradoAposEnvio; stPut(A.sel, r); editor(); toast('RDO enviado ao planejamento', 4000);
 }
 
@@ -263,6 +281,8 @@ document.addEventListener('click', async e => {
   if (t.id === 'bNovo') return novo();
   if (t.id === 'bAll') { A.showAll = !A.showAll; return home() }
   if (t.id === 'bBack') return goHome();
+  if (t.id === 'bCorr') return corrigir();
+  if (t.id === 'bPedExc') return pedirExclusao();
   if (t.id === 'bFrom') { const h = cur(); history.replaceState(null, '', location.pathname); A.view = 'home'; return novo(h) }
   const im = t.closest('.ph img'); if (im) { $('#vCap').textContent = im.dataset.cap || ''; if (im.dataset.pk) { $('#vImg').src = im.src; pack(im.dataset.pk, 'f').then(m => { if (m[im.dataset.fn]) $('#vImg').src = m[im.dataset.fn] }).catch(() => { }) } else $('#vImg').src = im.dataset.full; return $('#viewer').showModal() }
   const r = A.mem[A.sel]; if (!r || A.view !== 'ed') return;

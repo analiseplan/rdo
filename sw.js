@@ -1,5 +1,5 @@
 /* Service worker do app RDO: funciona sem internet e se atualiza sozinho */
-const VER = 'rdo-app-1.1.0';
+const VER = 'rdo-app-1.2.0';
 const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 const IMG = 'rdo-fotos-v1';
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL))) });
