@@ -1,0 +1,18 @@
+APP RDO · ANÁLISE  (versão 1.0.0)
+=================================
+Pasta pronta para publicar num endereço https (GitHub Pages, site da empresa etc.).
+Publique a pasta inteira, sem mudar a estrutura. Abrir index.html direto do computador
+(sem servidor) NÃO instala o app nem funciona sem internet.
+
+Como instalar (quem vai preencher)
+- Android (Chrome): abrir o endereço > menu ⋮ > "Instalar app" (ou botão "Instalar" no topo).
+- iPhone (Safari): abrir o endereço > Compartilhar > "Adicionar à Tela de Início".
+- Computador (Chrome ou Edge): abrir o endereço > ícone de instalar na barra de endereço.
+
+Uso
+- "Começar RDO de hoje": já vem com a equipe, os equipamentos e as atividades do último RDO.
+- Tudo fica salvo no aparelho, mesmo sem internet.
+- "Enviar ao planejamento": abre o WhatsApp com o arquivo .rdo.txt do RDO.
+- O planejamento importa no painel (aba Diário > Importar RDO recebido) ou pede ao Claude "atualizar RDO".
+
+Obras: lista em obras/obras.json; dados de cada obra em obras/<id>/.
